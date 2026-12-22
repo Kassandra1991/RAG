@@ -21,6 +21,7 @@ __pycache__/
 data/raw/
 data/processed/
 data/chunks/
+data/embeddings/
 
 # Model caches
 .cache/
