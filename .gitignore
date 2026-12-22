@@ -1,0 +1,41 @@
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Python virtualenv and bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# OS
+.DS_Store
+**/.DS_Store
+
+# Raw and generated data
+data/raw/
+data/processed/
+data/chunks/
+
+# Model caches
+.cache/
+.huggingface/
+huggingface/
+hf_cache/
+transformers_cache/
+sentence_transformers/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+models/
+model_cache/
+
+# Local editor / agent settings
+.claude/settings.local.json

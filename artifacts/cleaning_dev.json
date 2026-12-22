@@ -1,0 +1,20 @@
+{
+  "split": "dev",
+  "tokenizer": "BAAI/bge-base-en-v1.5",
+  "min_tokens": 20,
+  "questions": 1005,
+  "documents_before": 13547,
+  "documents_after": 12617,
+  "ingest_documents_kept": 12444,
+  "documents_dropped": 1103,
+  "dropped_under_20_tokens": 1103,
+  "dropped_other_cleaning": 0,
+  "characters_before": 6583747,
+  "characters_after": 6587191,
+  "bge_tokens_before": 1455780,
+  "bge_tokens_after": 1436541,
+  "captions_kept": 173,
+  "captions_skipped": 1756,
+  "chunks_paragraph_0_0": 12617,
+  "chunks_fixed_tokens_256_32": 13232
+}
