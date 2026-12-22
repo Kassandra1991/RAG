@@ -1,3 +1,5 @@
+import time
+
 from src.chunking import CHUNKS_DIR, PROCESSED_DIR, chunk_documents, load_json as load_chunks_json, save_json as save_chunks_json
 from src.cleaning import MIN_TOKENS, clean_documents
 from src.ingestion import RAW_DIR, ingest_data, load_json, save_json
@@ -22,6 +24,7 @@ def main():
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
 
+    ingest_started = time.perf_counter()
     raw_path = RAW_DIR / f"qasper-{SPLIT}-v0.3.json"
     data = load_json(raw_path)
     documents, questions = ingest_data(data, SPLIT)
@@ -30,7 +33,9 @@ def main():
     questions_path = PROCESSED_DIR / f"{SPLIT}_questions.json"
     save_json(documents, documents_path)
     save_json(questions, questions_path)
+    ingest_seconds = time.perf_counter() - ingest_started
 
+    cleaning_started = time.perf_counter()
     print(f"Loading tokenizer: {TOKENIZER_NAME}")
     get_tokenizer()
 
@@ -42,7 +47,9 @@ def main():
     )
     cleaned_path = PROCESSED_DIR / f"{SPLIT}_documents_cleaned.json"
     save_json(cleaned_documents, cleaned_path)
+    cleaning_seconds = time.perf_counter() - cleaning_started
 
+    chunking_started = time.perf_counter()
     chunked_documents = load_chunks_json(cleaned_path)
     chunk_outputs = []
     example_chunk = None
@@ -60,6 +67,7 @@ def main():
         chunk_outputs.append((strategy, size, overlap, output_path, len(chunks)))
         if example_chunk is None and chunks:
             example_chunk = chunks[0]
+    chunking_seconds = time.perf_counter() - chunking_started
 
     print(f"Split: {SPLIT}")
     print(f"Documents before cleaning: {cleaning_stats['documents_before']}")
@@ -82,6 +90,15 @@ def main():
             f"{example_chunk['token_count']} "
             f"(chunk_id={example_chunk['chunk_id']}, strategy={example_chunk['strategy']})"
         )
+    print(f"ingest seconds: {ingest_seconds:.6f} (documents={len(documents)}, questions={len(questions)})")
+    print(
+        f"cleaning seconds: {cleaning_seconds:.6f} "
+        f"(documents={cleaning_stats['documents_after']})"
+    )
+    print(
+        f"chunking seconds: {chunking_seconds:.6f} "
+        f"(chunks={sum(count for *_, count in chunk_outputs)})"
+    )
 
 
 if __name__ == "__main__":

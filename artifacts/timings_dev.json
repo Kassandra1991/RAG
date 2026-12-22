@@ -1,0 +1,34 @@
+{
+  "split": "dev",
+  "clock": "time.perf_counter",
+  "unit": "seconds",
+  "ingest": {
+    "seconds": 0.155528,
+    "papers": 281,
+    "documents": 13547,
+    "questions": 1005
+  },
+  "cleaning": {
+    "seconds": 2.110393,
+    "documents_before": 13547,
+    "documents": 12617,
+    "captions_kept": 173,
+    "captions_skipped": 1756
+  },
+  "chunking": {
+    "seconds": 4.899957,
+    "chunks": 25849,
+    "paragraph_0_0": 12617,
+    "fixed_tokens_256_32": 13232
+  },
+  "embeddings": {
+    "seconds": 142.235813,
+    "chunks": 13232,
+    "vectors": 13232,
+    "dimension": 768
+  },
+  "vector_load": {
+    "seconds": 20.390704,
+    "rows": 13232
+  }
+}
