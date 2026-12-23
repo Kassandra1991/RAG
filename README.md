@@ -2,7 +2,7 @@
 
 A learning Retrieval-Augmented Generation case on the QASPER dataset, prepared for interview use. The goal is to complete the full path: ingest, cleaning, chunking, embeddings, loading into a database, retrieval, rerank, an LLM answer with citations, and eval.
 
-On the `dev` split, ingest, cleaning, token chunking, embeddings, the database load, and question retrieval are done. The store records document versions, status, and access level. Schema, access rules, and retrieval runs are in [docs/database.md](docs/database.md).
+On the `dev` split, ingest, cleaning, token chunking, embeddings, the database load, question retrieval, and the document-replacement lifecycle are done. The store records document versions, status, and access level. Schema, access rules, retrieval runs, and the replacement demo are in [docs/database.md](docs/database.md).
 
 ## Data
 
@@ -16,8 +16,9 @@ Raw QASPER v0.3 splits live in `data/raw/`: `qasper-train-v0.3.json`, `qasper-de
 4. **Embeddings** — done for the `dev` fixed 256/32 chunks. Model `BAAI/bge-base-en-v1.5`, raw chunk text, batch size 32, `normalize_embeddings=True`.
 5. **Load into the database** — done for the `dev` fixed 256/32 chunks: 13232 rows from 281 papers. Versions, status, and access level are in [docs/database.md](docs/database.md).
 6. **Retrieval** — done. Question retrieval returns the top 5 active chunks for the caller access level. Search rules and run results are in [docs/database.md](docs/database.md).
-7. **Rerank** — not done. Planned model: `BAAI/bge-reranker-base`.
-8. **LLM answer** — not done. Planned: an answer from the retrieved context with citations.
+7. **Document replacement** — done. `src/document_lifecycle.py` stages a new version, switches it in, rolls it back, and skips a replayed `event_id`. Run details are in [docs/database.md](docs/database.md).
+8. **Rerank** — not done. Planned model: `BAAI/bge-reranker-base`.
+9. **LLM answer** — not done. Planned: an answer from the retrieved context with citations.
 
 ## Decisions
 
@@ -85,6 +86,17 @@ Question retrieval:
 
 `--access` is `public` or `internal`. The default is `public`. Run details are in [docs/database.md](docs/database.md).
 
+Document replacement:
+
+```bash
+.venv/bin/python src/document_lifecycle.py stage --paper-id 1912.01214 --event-id demo-staged-update:1912.01214:v2
+.venv/bin/python src/document_lifecycle.py switch --paper-id 1912.01214
+.venv/bin/python src/document_lifecycle.py rollback --paper-id 1912.01214
+.venv/bin/python src/document_lifecycle.py cleanup --paper-id 1912.01214 --event-id demo-staged-update:1912.01214:v2
+```
+
+The lifecycle code is `src/document_lifecycle.py`. Replay the same `stage` command to check idempotency. `cleanup` returns the store to 13232 version-1 chunks with version 1 active. Demo details are in [docs/database.md](docs/database.md).
+
 Outputs:
 
 - `data/processed/dev_documents.json`, `data/processed/dev_documents_cleaned.json`, `data/processed/dev_questions.json`
@@ -109,6 +121,6 @@ Rerank, generation, and eval still have no working command sequence.
 
 ## Status
 
-Done on `dev`: ingest, cleaning, chunking, embeddings, the pgvector load, and question retrieval. Details are in [docs/database.md](docs/database.md). Default K stays 5.
+Done on `dev`: ingest, cleaning, chunking, embeddings, the pgvector load, question retrieval, and document replacement. The lifecycle code is `src/document_lifecycle.py`. Details are in [docs/database.md](docs/database.md). Default K stays 5.
 
-Staged update, atomic switch, rollback, and idempotent ingest are still not implemented. Rerank, generation, and eval are not done. Retrieval and generation metrics have not been computed.
+Rerank, generation, and eval are not done. Retrieval and generation metrics have not been computed.

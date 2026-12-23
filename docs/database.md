@@ -1,6 +1,6 @@
 # Database
 
-Schema, version marking, access demo, search-check results, and question retrieval for the QASPER `dev` store. Staged update, atomic switch, rollback, and idempotent ingest are still not implemented. Rerank and generation are not done.
+Schema, version marking, access demo, search-check results, question retrieval, and the document-replacement demo for the QASPER `dev` store. Rerank and generation are not done.
 
 ## Connection
 
@@ -31,7 +31,7 @@ The current load was marked without re-embedding:
 
 ## Document lifecycle
 
-The schema is for this document lifecycle. These operations are not implemented as code yet.
+The schema supports this document lifecycle. The operations are implemented in `src/document_lifecycle.py`.
 
 - A staged update prepares a new version.
 - An atomic switch changes the active version in one operation.
@@ -39,6 +39,33 @@ The schema is for this document lifecycle. These operations are not implemented 
 - Idempotency uses `ingest_events`, so the same `event_id` does not create duplicates.
 
 Search requires `status` `active`. Staging and retired versions are not searchable.
+
+### Replacement demo
+
+The live run used public paper `1912.01214` and event id `demo-staged-update:1912.01214:v2`. The replacement keeps that paper’s cleaned text, the same 256/32 chunking, and the same embedding model. Each document is prefixed with `REPLACEMENT DEMO VERSION 2.` so the new chunks are visible in search. New chunk ids add the suffix `_v2`, because `chunk_id` is the primary key. The new version has a content hash. Embeddings use `BAAI/bge-base-en-v1.5`, raw chunk text, batch size 32, and `normalize_embeddings=True`. Document chunks get no query prefix.
+
+```bash
+.venv/bin/python src/retrieval.py "what are the pivot-based baselines?" --access public
+.venv/bin/python src/document_lifecycle.py stage --paper-id 1912.01214 --event-id demo-staged-update:1912.01214:v2
+.venv/bin/python src/document_lifecycle.py stage --paper-id 1912.01214 --event-id demo-staged-update:1912.01214:v2
+.venv/bin/python src/document_lifecycle.py switch --paper-id 1912.01214
+.venv/bin/python src/document_lifecycle.py rollback --paper-id 1912.01214
+.venv/bin/python src/document_lifecycle.py cleanup --paper-id 1912.01214 --event-id demo-staged-update:1912.01214:v2
+```
+
+The second `stage` command is the idempotency check.
+
+Before staging, the paper had 51 chunks, version 1, status active. The store held 13232 chunks and 281 events. Search for `what are the pivot-based baselines?` with `--access public` returned `1912.01214_10_0_chunk_0` at distance 0.247605 and `1912.01214_1_1_chunk_0` at distance 0.280051. Both previews were the original paper text.
+
+A staged update wrote version 2 with status `staging` and 51 new chunks. Version 1 stayed active. The store held 13283 chunks and 282 events. Search ignored all 51 version-2 chunks and matched the result from before staging.
+
+Replaying the same `stage` command printed `Idempotent replay: event already processed`. Chunks stayed at 13283, events stayed at 282, and the paper still had 51 version-2 chunks.
+
+The atomic switch retired version 1 and activated version 2 in one transaction. The unique active-version rule held. Search returned `1912.01214_10_0_chunk_0_v2` at distance 0.275121 and `1912.01214_1_1_chunk_0_v2` at distance 0.279859. Both previews started with `REPLACEMENT DEMO VERSION 2.`
+
+Rollback returned version 1 to active and retired version 2 in one transaction. Search matched the result from before the switch.
+
+Cleanup deleted the 51 demo chunks, the version-2 row, and the demo event. The store returned to 13232 version-1 chunks with version 1 active. All 281 papers were version 1 and active. The three internal papers were unchanged. No staging row remained. The final search matched the result from before the demo.
 
 ## Access rules
 
@@ -76,4 +103,4 @@ The same question with `--access internal`: the first three hits were internal p
 
 Empty question: `error: question text is required`, exit 2.
 
-Staged update, atomic switch, rollback, and idempotent ingest are still not implemented. Rerank and generation are not done. Default K stays 5.
+The document-replacement demo is recorded above. After cleanup, the store holds 13232 version-1 chunks with version 1 active. Rerank and generation are not done. Default K stays 5.
