@@ -1,6 +1,6 @@
 # Database
 
-Schema, version marking, access demo, and search-check results for the QASPER `dev` store. Staged update, atomic switch, rollback, idempotent ingest, and question retrieval are not implemented as code yet.
+Schema, version marking, access demo, search-check results, and question retrieval for the QASPER `dev` store. Staged update, atomic switch, rollback, and idempotent ingest are still not implemented. Rerank and generation are not done.
 
 ## Connection
 
@@ -50,7 +50,30 @@ Papers `1503.00841`, `1601.02403`, and `1603.01514` were set to `internal`. Coun
 
 ## Search check
 
-A search check used the embedding of the first chunk of `1503.00841` and cosine distance `<=>`, with `LIMIT 5` and `status` `active`. This was a database query. Question retrieval is not implemented as code yet.
+A search check used the embedding of the first chunk of `1503.00841` and cosine distance `<=>`, with `LIMIT 5` and `status` `active`. This was a database query, before question retrieval existed as code.
 
 - Unfiltered: top hit `1503.00841` internal, distance 0.
 - Public filter: that paper was removed. The first public hit was `1712.00991`, distance about 0.184.
+
+## Question retrieval
+
+Question retrieval is implemented in `src/retrieval.py`. Default K stays 5. The question is encoded with `BAAI/bge-base-en-v1.5` and `normalize_embeddings=True`. Only the question gets the prefix `Represent this sentence for searching relevant passages:`. Stored document embeddings are left as they were loaded. Search joins `chunks` to `document_versions`, keeps `status` `active`, and ranks with cosine distance `<=>`. The caller access level is a separate `--access` argument. A public caller sees only `public`. An internal caller sees `public` and `internal`. The CLI default is `public`. Any other `--access` value exits with an error.
+
+```bash
+.venv/bin/python src/retrieval.py "What are the three regularization terms?" --access public
+.venv/bin/python src/retrieval.py "What are the three regularization terms?" --access internal
+```
+
+### Runs
+
+`What are the three regularization terms?` with `--access public`: 5 public hits. The first hit was `1604.05372`, distance 0.301649. Paper `1503.00841` was absent.
+
+The same question with `--access internal`: the first three hits were internal paper `1503.00841`, distances 0.267010, 0.276473, and 0.290510. Hits 4 and 5 were public papers `1604.05372` and `1910.08293`.
+
+`which multilingual approaches do they compare with?` from public paper `1912.01214`: public and internal returned the same five public hits (`1809.01541`, `2004.04721`, `1903.11283`, `1907.03060`, `1911.07555`). Paper `1912.01214` was not in the top 5. This is a retrieval-quality miss. Access filtering returned only public hits, and the public and internal lists matched.
+
+`--access admin`: `error: --access must be public or internal`, exit 2.
+
+Empty question: `error: question text is required`, exit 2.
+
+Staged update, atomic switch, rollback, and idempotent ingest are still not implemented. Rerank and generation are not done. Default K stays 5.
