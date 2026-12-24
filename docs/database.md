@@ -1,6 +1,6 @@
 # Database
 
-Schema, version marking, access demo, search-check results, question retrieval, rerank, and the document-replacement demo for the QASPER `dev` store. Generation is not done.
+Schema, version marking, access demo, search-check results, question retrieval, rerank, cited answers, the local chat, and the document-replacement demo for the QASPER `dev` store.
 
 ## Connection
 
@@ -123,4 +123,35 @@ The same question with `--access internal`: paper `1503.00841` is back, at ranks
 
 `what are the pivot-based baselines?` with `--access public`. Retrieval alone returned these five, by distance: `1912.01214_10_0_chunk_0` 0.247605, `1912.01214_1_1_chunk_0` 0.280051, `1907.03060_5_4_chunk_0` 0.317006, `1910.09982_28_0_chunk_0` 0.318033, and `1909.00512_10_1_chunk_0` 0.333614. After rerank: `1912.01214_10_0_chunk_0` 0.811916, `1912.01214_1_1_chunk_0` 0.356707, `1907.03060_5_4_chunk_0` 0.020728, `1907.03060_5_0_chunk_0` 0.015875, and `1909.00512_10_1_chunk_0` 0.010157. The fourth retrieval hit, `1910.09982_28_0_chunk_0`, left the top 5. `1907.03060_5_0_chunk_0` moved up from retrieval rank 19.
 
-`--access admin` and an empty question still exit with code 2. Generation is not done. Default K stays 5.
+`--access admin` and an empty question still exit with code 2. Default K stays 5.
+
+## Generation
+
+Cited answers are implemented in `src/generation.py`. The command retrieves 20 active chunks the caller may see, reranks them with `BAAI/bge-reranker-base`, and gives `gpt-6-luna` only the top 5. The answer cites the passages it uses by chunk id. If the five passages do not support an answer, the model says so and does not invent one. A public caller still sees only `public`. An internal caller still sees `public` and `internal`. `--access` defaults to `public`. Invalid access and an empty question exit with code 2.
+
+```bash
+.venv/bin/python src/generation.py "What are the three regularization terms?" --access public
+.venv/bin/python src/generation.py "What are the three regularization terms?" --access internal
+.venv/bin/python src/generation.py "what are the pivot-based baselines?" --access public
+.venv/bin/python src/generation.py "How many moons does Jupiter have?" --access public
+```
+
+### Runs
+
+`What are the three regularization terms?` with `--access public` refused: `The passages do not support an answer to this question.` Cited chunk ids: none. Public did not cite paper `1503.00841`.
+
+The same question with `--access internal` answered from internal paper `1503.00841`: the three regularization terms are a term associated with neutral features, a maximum-entropy-of-class-distribution term, and a KL-divergence term between the reference and predicted class distributions. Cited chunk ids: `1503.00841_0_5_chunk_0`.
+
+`what are the pivot-based baselines?` with `--access public` answered that the pivot-based baselines are pivoting, which translates from the source language to a pivot language and then to the target, and pivot-synthetic, which trains a source-to-target model using pseudo-data generated from source–pivot or pivot–target parallel data. Cited chunk ids: `1912.01214_1_1_chunk_0`.
+
+`How many moons does Jupiter have?` with `--access public` refused: `The passages do not support an answer to this question.` Cited chunk ids: none.
+
+`--access admin`: `error: --access must be public or internal`, exit 2.
+
+Empty question: `error: question text is required`, exit 2.
+
+## Local chat
+
+The local chat is `src/chat.py` and `src/chat.html`. Start it with `.venv/bin/python src/chat.py` and open `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`. The page has one question box, a Send control, and an access choice of `public` or `internal`, default `public`. It calls the same retrieve, rerank, and generate path, then shows the answer and the cited chunk ids. An empty question is rejected.
+
+A public page request for `what are the pivot-based baselines?` returned an answer and cited `1912.01214_1_1_chunk_0`.

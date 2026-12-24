@@ -2,7 +2,7 @@
 
 A learning Retrieval-Augmented Generation case on the QASPER dataset, prepared for interview use. The goal is to complete the full path: ingest, cleaning, chunking, embeddings, loading into a database, retrieval, rerank, an LLM answer with citations, and eval.
 
-On the `dev` split, ingest, cleaning, token chunking, embeddings, the database load, question retrieval, rerank, and the document-replacement lifecycle are done. The store records document versions, status, and access level. Schema, access rules, retrieval and rerank runs, and the replacement demo are in [docs/database.md](docs/database.md).
+On the `dev` split, ingest, cleaning, token chunking, embeddings, the database load, question retrieval, rerank, the document-replacement lifecycle, cited answers, and the local chat are done. The store records document versions, status, and access level. Schema, access rules, retrieval, rerank, generation, chat, and the replacement demo are in [docs/database.md](docs/database.md).
 
 ## Data
 
@@ -18,7 +18,8 @@ Raw QASPER v0.3 splits live in `data/raw/`: `qasper-train-v0.3.json`, `qasper-de
 6. **Retrieval** — done. Embedding search finds active chunks for the caller access level. Search rules and run results are in [docs/database.md](docs/database.md).
 7. **Document replacement** — done. `src/document_lifecycle.py` stages a new version, switches it in, rolls it back, and skips a replayed `event_id`. Run details are in [docs/database.md](docs/database.md).
 8. **Rerank** — done. The question command retrieves 20 active chunks, reranks them with `BAAI/bge-reranker-base`, and returns the top 5. Run details are in [docs/database.md](docs/database.md).
-9. **LLM answer** — not done. Planned: an answer from the retrieved context with citations.
+9. **LLM answer** — done. The question command retrieves 20 active chunks, reranks them, and answers from the top 5 with cited chunk ids. Model `gpt-6-luna`. Run details are in [docs/database.md](docs/database.md).
+10. **Local chat** — done. `.venv/bin/python src/chat.py` serves `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`.
 
 ## Decisions
 
@@ -31,6 +32,7 @@ Raw QASPER v0.3 splits live in `data/raw/`: `qasper-train-v0.3.json`, `qasper-de
 - **Current rows became version 1 active.** The existing load was marked without re-embedding.
 - **Three papers marked internal for the demo.** See [docs/database.md](docs/database.md).
 - **Retrieve 20, return 5.** The question command retrieves 20 candidates, reranks them, and returns the top 5.
+- **Generation.** Answers use `gpt-6-luna` and cite chunk ids from those top 5 passages. If the passages do not support an answer, the model refuses.
 - **BGE query prefix on the question only.** The prefix `Represent this sentence for searching relevant passages:` is added only to the question, not to stored documents.
 
 ## Cleaning result on dev
@@ -43,7 +45,7 @@ Recall@K, Precision@K, MRR, answer correctness, faithfulness / groundedness, and
 
 ## Stack
 
-Python, Docker, and pgvector. Embeddings: `BAAI/bge-base-en-v1.5`. Reranker: `BAAI/bge-reranker-base`. The generation model comes from the OpenAI setting already used in other projects on this machine and is not fixed in this repository. `requirements.txt` lists `sentence-transformers`, `openai`, `python-dotenv`, `psycopg[binary]`, `pgvector`, and `numpy`. Database notes are in [docs/database.md](docs/database.md).
+Python, Docker, and pgvector. Embeddings: `BAAI/bge-base-en-v1.5`. Reranker: `BAAI/bge-reranker-base`. Generation: `gpt-6-luna`. `requirements.txt` lists `sentence-transformers`, `openai`, `python-dotenv`, `psycopg[binary]`, `pgvector`, and `numpy`. Database notes are in [docs/database.md](docs/database.md).
 
 ## How to run
 
@@ -86,6 +88,22 @@ Question retrieval and rerank:
 
 `--access` is `public` or `internal`. The default is `public`. The command retrieves 20 candidates, reranks with `BAAI/bge-reranker-base`, and prints 5. Run details are in [docs/database.md](docs/database.md).
 
+Cited answers:
+
+```bash
+.venv/bin/python src/generation.py "what are the pivot-based baselines?" --access public
+```
+
+The command uses the same retrieve-20, rerank, top-5 path, then answers with `gpt-6-luna` and prints cited chunk ids. Code is `src/generation.py`.
+
+Local chat:
+
+```bash
+.venv/bin/python src/chat.py
+```
+
+Open `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`. Code is `src/chat.py` and `src/chat.html`. Run details are in [docs/database.md](docs/database.md).
+
 Document replacement:
 
 ```bash
@@ -105,7 +123,7 @@ Outputs:
 - `artifacts/cleaning_dev.json` — cleaning summary
 - `artifacts/timings_dev.json` — `dev` step durations
 
-Generation and eval still have no working command sequence.
+Eval still has no working command sequence.
 
 ## Timings
 
@@ -121,6 +139,6 @@ Generation and eval still have no working command sequence.
 
 ## Status
 
-Done on `dev`: ingest, cleaning, chunking, embeddings, the pgvector load, question retrieval, rerank, and document replacement. The lifecycle code is `src/document_lifecycle.py`. Rerank code is `src/reranking.py`. Details are in [docs/database.md](docs/database.md). Default K stays 5.
+Done on `dev`: ingest, cleaning, chunking, embeddings, the pgvector load, question retrieval, rerank, document replacement, cited answers, and the local chat. The lifecycle code is `src/document_lifecycle.py`. Rerank code is `src/reranking.py`. Generation code is `src/generation.py`. Chat code is `src/chat.py` and `src/chat.html`. Details are in [docs/database.md](docs/database.md). Default K stays 5.
 
-Generation and eval are not done. Retrieval and generation metrics have not been computed.
+Eval is not done. Retrieval and generation metrics have not been computed.
