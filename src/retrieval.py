@@ -9,11 +9,17 @@ from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 load_dotenv(ROOT / ".env")
+
+from src.reranking import rerank
 
 MODEL_NAME = "BAAI/bge-base-en-v1.5"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 TOP_K = 5
+CANDIDATE_K = 20
 PREVIEW_CHARS = 160
 ACCESS_LEVELS = ("public", "internal")
 
@@ -89,6 +95,7 @@ def retrieve(question, access, top_k=TOP_K, model=None):
                 "access_level": access_level,
                 "chunk_id": chunk_id,
                 "distance": float(distance),
+                "text": text,
                 "preview": preview_text(text),
             }
         )
@@ -107,8 +114,22 @@ def print_hits(hits):
         print(f"   {hit['preview']}")
 
 
+def print_reranked_hits(hits):
+    print("Hits:", len(hits))
+    for index, hit in enumerate(hits, start=1):
+        print(
+            f"{index}. paper_id={hit['paper_id']} "
+            f"access_level={hit['access_level']} "
+            f"chunk_id={hit['chunk_id']} "
+            f"score={hit['score']:.6f}"
+        )
+        print(f"   {hit['preview']}")
+
+
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Retrieve chunks for a question")
+    parser = argparse.ArgumentParser(
+        description="Retrieve and rerank chunks for a question"
+    )
     parser.add_argument("question", help="Question text")
     parser.add_argument(
         "--access",
@@ -132,8 +153,9 @@ def main(argv=None):
         print("error: question text is required", file=sys.stderr)
         return 2
 
-    hits = retrieve(question, args.access)
-    print_hits(hits)
+    candidates = retrieve(question, args.access, top_k=CANDIDATE_K)
+    hits = rerank(question, candidates, top_k=TOP_K)
+    print_reranked_hits(hits)
     return 0
 
 

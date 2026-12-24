@@ -1,6 +1,6 @@
 # Database
 
-Schema, version marking, access demo, search-check results, question retrieval, and the document-replacement demo for the QASPER `dev` store. Rerank and generation are not done.
+Schema, version marking, access demo, search-check results, question retrieval, rerank, and the document-replacement demo for the QASPER `dev` store. Generation is not done.
 
 ## Connection
 
@@ -53,7 +53,7 @@ The live run used public paper `1912.01214` and event id `demo-staged-update:191
 .venv/bin/python src/document_lifecycle.py cleanup --paper-id 1912.01214 --event-id demo-staged-update:1912.01214:v2
 ```
 
-The second `stage` command is the idempotency check.
+The second `stage` command is the idempotency check. The search snapshots below were recorded before rerank, when the CLI returned hits by distance.
 
 Before staging, the paper had 51 chunks, version 1, status active. The store held 13232 chunks and 281 events. Search for `what are the pivot-based baselines?` with `--access public` returned `1912.01214_10_0_chunk_0` at distance 0.247605 and `1912.01214_1_1_chunk_0` at distance 0.280051. Both previews were the original paper text.
 
@@ -84,7 +84,7 @@ A search check used the embedding of the first chunk of `1503.00841` and cosine 
 
 ## Question retrieval
 
-Question retrieval is implemented in `src/retrieval.py`. Default K stays 5. The question is encoded with `BAAI/bge-base-en-v1.5` and `normalize_embeddings=True`. Only the question gets the prefix `Represent this sentence for searching relevant passages:`. Stored document embeddings are left as they were loaded. Search joins `chunks` to `document_versions`, keeps `status` `active`, and ranks with cosine distance `<=>`. The caller access level is a separate `--access` argument. A public caller sees only `public`. An internal caller sees `public` and `internal`. The CLI default is `public`. Any other `--access` value exits with an error.
+Question retrieval is implemented in `src/retrieval.py`. The function `retrieve` encodes the question with `BAAI/bge-base-en-v1.5` and `normalize_embeddings=True`. Only the question gets the prefix `Represent this sentence for searching relevant passages:`. Stored document embeddings are left as they were loaded. Search joins `chunks` to `document_versions`, keeps `status` `active`, and ranks with cosine distance `<=>`. The caller access level is a separate `--access` argument. A public caller sees only `public`. An internal caller sees `public` and `internal`. The CLI default is `public`. Any other `--access` value exits with an error. The runs below were recorded before rerank, when the CLI returned 5 hits by distance. Default K stays 5.
 
 ```bash
 .venv/bin/python src/retrieval.py "What are the three regularization terms?" --access public
@@ -103,4 +103,24 @@ The same question with `--access internal`: the first three hits were internal p
 
 Empty question: `error: question text is required`, exit 2.
 
-The document-replacement demo is recorded above. After cleanup, the store holds 13232 version-1 chunks with version 1 active. Rerank and generation are not done. Default K stays 5.
+The document-replacement demo is recorded above. After cleanup, the store holds 13232 version-1 chunks with version 1 active. Default K stays 5.
+
+## Rerank
+
+Rerank is implemented in `src/reranking.py`. The question CLI in `src/retrieval.py` retrieves 20 active chunks the caller may see, reranks those question-passage pairs with `BAAI/bge-reranker-base`, and prints the top 5 with `paper_id`, `access_level`, `chunk_id`, the rerank score, and a text preview. The retrieval-only path remains `retrieve`. Search still requires `status` `active`. A public caller still sees only `public`. An internal caller still sees `public` and `internal`.
+
+```bash
+.venv/bin/python src/retrieval.py "What are the three regularization terms?" --access public
+.venv/bin/python src/retrieval.py "What are the three regularization terms?" --access internal
+.venv/bin/python src/retrieval.py "what are the pivot-based baselines?" --access public
+```
+
+### Runs
+
+`What are the three regularization terms?` with `--access public`: all five hits are public and paper `1503.00841` is absent. The first hit is public paper `1904.03288`, score 0.997412.
+
+The same question with `--access internal`: paper `1503.00841` is back, at ranks 2 and 5. The first hit is still public paper `1904.03288`.
+
+`what are the pivot-based baselines?` with `--access public`. Retrieval alone returned these five, by distance: `1912.01214_10_0_chunk_0` 0.247605, `1912.01214_1_1_chunk_0` 0.280051, `1907.03060_5_4_chunk_0` 0.317006, `1910.09982_28_0_chunk_0` 0.318033, and `1909.00512_10_1_chunk_0` 0.333614. After rerank: `1912.01214_10_0_chunk_0` 0.811916, `1912.01214_1_1_chunk_0` 0.356707, `1907.03060_5_4_chunk_0` 0.020728, `1907.03060_5_0_chunk_0` 0.015875, and `1909.00512_10_1_chunk_0` 0.010157. The fourth retrieval hit, `1910.09982_28_0_chunk_0`, left the top 5. `1907.03060_5_0_chunk_0` moved up from retrieval rank 19.
+
+`--access admin` and an empty question still exit with code 2. Generation is not done. Default K stays 5.
