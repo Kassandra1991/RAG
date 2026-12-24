@@ -36,13 +36,15 @@ def format_passages(hits):
 def build_messages(question, hits):
     allowed = ", ".join(hit["chunk_id"] for hit in hits) or "(none)"
     system = (
-        "You answer questions using only the passages provided by the user. "
-        "Cite every passage you use by its exact chunk_id. "
-        "If the passages do not contain enough information to answer the question, "
-        "say that the passages do not support an answer and do not invent facts. "
-        "Return a JSON object with keys answer (string), cited_chunk_ids (array of "
-        "strings), and supported (boolean). cited_chunk_ids must be a subset of: "
-        f"{allowed}. If supported is false, cited_chunk_ids must be empty."
+        "Answer only from the passages. Use no outside knowledge. "
+        "If the passages do not state the answer, refuse. "
+        "A refusal must say that the passages do not support an answer, "
+        "set supported to false, and cite no chunk ids. "
+        "If you answer, every fact in the answer must appear in the passages, "
+        "and you must cite the exact chunk_id of every passage you used. "
+        "Return a JSON object with keys answer (string), cited_chunk_ids "
+        f"(array of strings), and supported (boolean). cited_chunk_ids must be "
+        f"a subset of: {allowed}."
     )
     user = (
         f"Question:\n{question}\n\n"

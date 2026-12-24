@@ -1,0 +1,50 @@
+Query rewrite off
+Search restricted to the question paper
+Loading embedding model BAAI/bge-large-en-v1.5
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 10358.46it/s]
+Loading reranker BAAI/bge-reranker-base
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 7007.88it/s]
+retrieval 25/927
+retrieval 50/927
+retrieval 75/927
+retrieval 100/927
+retrieval 125/927
+retrieval 150/927
+retrieval 175/927
+retrieval 200/927
+retrieval 225/927
+retrieval 250/927
+retrieval 275/927
+retrieval 300/927
+retrieval 325/927
+retrieval 350/927
+retrieval 375/927
+retrieval 400/927
+retrieval 425/927
+retrieval 450/927
+retrieval 475/927
+retrieval 500/927
+retrieval 525/927
+retrieval 550/927
+retrieval 575/927
+retrieval 600/927
+retrieval 625/927
+retrieval 650/927
+retrieval 675/927
+retrieval 700/927
+retrieval 725/927
+retrieval 750/927
+retrieval 775/927
+retrieval 800/927
+retrieval 825/927
+retrieval 850/927
+retrieval 875/927
+retrieval 900/927
+retrieval 925/927
+retrieval 927/927
+Eval summary
+access: public
+retrieval questions: 927
+before rerank: Recall@5=0.4933 Precision@5=0.1808 MRR@5=0.4535 Recall@20=0.8218 MRR@20=0.4789
+after rerank: Recall@5=0.4256 Precision@5=0.1575 MRR@5=0.3531 Recall@20=0.8218 MRR@20=0.3882
+wrote artifacts/eval_dev_public_paper_scope_bge_large.json

@@ -1,0 +1,50 @@
+Loading embedding model BAAI/bge-base-en-v1.5
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11121.62it/s]
+Loading reranker BAAI/bge-reranker-base
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 9364.47it/s]
+retrieval 1/20
+retrieval 2/20
+retrieval 3/20
+retrieval 4/20
+retrieval 5/20
+retrieval 6/20
+retrieval 7/20
+retrieval 8/20
+retrieval 9/20
+retrieval 10/20
+retrieval 11/20
+retrieval 12/20
+retrieval 13/20
+retrieval 14/20
+retrieval 15/20
+retrieval 16/20
+retrieval 17/20
+retrieval 18/20
+retrieval 19/20
+retrieval 20/20
+saved-eval top-5 mismatches: 0
+generation 1/20
+generation 2/20
+generation 3/20
+generation 4/20
+generation 5/20
+generation 6/20
+generation 7/20
+generation 8/20
+generation 9/20
+generation 10/20
+generation 11/20
+generation 12/20
+generation 13/20
+generation 14/20
+generation 15/20
+generation 16/20
+generation 17/20
+generation 18/20
+generation 19/20
+generation 20/20
+generation summary
+generation questions: 20
+generation: correctness_f1=0.1020 correctness_judge=0.2000 faithfulness=1.0000 citation_accuracy=0.1083
+failures: 0
+wrote artifacts/eval_dev_public_query_rewrite_generation.json

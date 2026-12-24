@@ -14,14 +14,38 @@ if str(ROOT) not in sys.path:
 
 load_dotenv(ROOT / ".env")
 
+from src.hybrid_search import keyword_retrieve, reciprocal_rank_fusion
+from src.query_rewrite import rewrite_query
 from src.reranking import rerank
 
 MODEL_NAME = "BAAI/bge-base-en-v1.5"
+LARGE_MODEL_NAME = "BAAI/bge-large-en-v1.5"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 TOP_K = 5
 CANDIDATE_K = 20
 PREVIEW_CHARS = 160
 ACCESS_LEVELS = ("public", "internal")
+EMBEDDING_STORES = {
+    "base": {
+        "model_name": MODEL_NAME,
+        "sql": "c.embedding",
+        "join": "",
+    },
+    "large": {
+        "model_name": LARGE_MODEL_NAME,
+        "sql": "e.embedding",
+        "join": (
+            "INNER JOIN chunk_embeddings_bge_large AS e "
+            "ON e.chunk_id = c.chunk_id"
+        ),
+    },
+}
+
+
+def embedding_store_config(store="base"):
+    if store not in EMBEDDING_STORES:
+        raise ValueError("embedding store must be base or large")
+    return EMBEDDING_STORES[store]
 
 
 def _connect():
@@ -43,9 +67,9 @@ def allowed_access_levels(access):
     raise ValueError("access must be public or internal")
 
 
-def encode_question(question, model=None):
+def encode_question(question, model=None, model_name=MODEL_NAME):
     if model is None:
-        model = SentenceTransformer(MODEL_NAME)
+        model = SentenceTransformer(model_name)
     return model.encode(
         QUERY_PREFIX + question,
         normalize_embeddings=True,
@@ -59,47 +83,111 @@ def preview_text(text, limit=PREVIEW_CHARS):
     return collapsed[: limit - 3] + "..."
 
 
-def retrieve(question, access, top_k=TOP_K, model=None):
+def hit_from_row(paper_id, access_level, chunk_id, distance, text):
+    return {
+        "paper_id": paper_id,
+        "access_level": access_level,
+        "chunk_id": chunk_id,
+        "distance": float(distance) if distance is not None else None,
+        "text": text,
+        "preview": preview_text(text),
+    }
+
+
+def vector_retrieve(
+    question,
+    access,
+    top_k=TOP_K,
+    model=None,
+    embedding=None,
+    store="base",
+    paper_id=None,
+):
     levels = allowed_access_levels(access)
-    embedding = encode_question(question, model=model)
+    config = embedding_store_config(store)
+    if embedding is None:
+        embedding = encode_question(
+            question,
+            model=model,
+            model_name=config["model_name"],
+        )
+
+    paper_filter = "AND c.paper_id = %s" if paper_id else ""
+    params = [embedding, levels]
+    if paper_id:
+        params.append(paper_id)
+    params.extend([embedding, top_k])
 
     with _connect() as conn:
         register_vector(conn)
         with conn.cursor() as cur:
             cur.execute(
-                """
+                f"""
                 SELECT
                     c.paper_id,
                     dv.access_level,
                     c.chunk_id,
-                    c.embedding <=> %s AS distance,
+                    {config["sql"]} <=> %s AS distance,
                     c.text
                 FROM chunks AS c
+                {config["join"]}
                 INNER JOIN document_versions AS dv
                     ON dv.paper_id = c.paper_id
                    AND dv.version = c.version
                 WHERE dv.status = 'active'
                   AND dv.access_level = ANY(%s)
-                ORDER BY c.embedding <=> %s
+                  {paper_filter}
+                ORDER BY {config["sql"]} <=> %s
                 LIMIT %s
                 """,
-                (embedding, levels, embedding, top_k),
+                params,
             )
             rows = cur.fetchall()
 
-    hits = []
-    for paper_id, access_level, chunk_id, distance, text in rows:
-        hits.append(
-            {
-                "paper_id": paper_id,
-                "access_level": access_level,
-                "chunk_id": chunk_id,
-                "distance": float(distance),
-                "text": text,
-                "preview": preview_text(text),
-            }
-        )
-    return hits
+    return [hit_from_row(*row) for row in rows]
+
+
+def retrieve(
+    question,
+    access,
+    top_k=TOP_K,
+    model=None,
+    store="base",
+    rewrite=False,
+    paper_id=None,
+):
+    levels = allowed_access_levels(access)
+    config = embedding_store_config(store)
+    search_query = rewrite_query(question) if rewrite else question
+    embedding = encode_question(
+        search_query,
+        model=model,
+        model_name=config["model_name"],
+    )
+    vector_hits = vector_retrieve(
+        search_query,
+        access,
+        top_k=top_k,
+        model=model,
+        embedding=embedding,
+        store=store,
+        paper_id=paper_id,
+    )
+    keyword_hits = keyword_retrieve(
+        search_query,
+        access,
+        top_k,
+        embedding,
+        _connect,
+        hit_from_row,
+        levels,
+        embedding_sql=config["sql"],
+        embedding_join=config["join"],
+        paper_id=paper_id,
+    )
+    if not keyword_hits:
+        return vector_hits
+    return reciprocal_rank_fusion([vector_hits, keyword_hits], top_k)
 
 
 def print_hits(hits):

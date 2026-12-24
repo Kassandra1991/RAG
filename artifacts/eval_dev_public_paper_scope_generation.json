@@ -1,0 +1,822 @@
+{
+  "access": "public",
+  "retrieve": 20,
+  "search": "hybrid",
+  "search_scope": "question_paper",
+  "query_rewrite": false,
+  "return_k": 5,
+  "embedding_model": "BAAI/bge-base-en-v1.5",
+  "embedding_store": "base",
+  "generation_model": "gpt-6-luna",
+  "prompt": "current",
+  "sample_rule": "Fixed sample of questions that have gold evidence and at least one visible relevant chunk. Eligible question ids are sorted, then random.Random(42).sample selects 20.",
+  "questions": [
+    {
+      "question_id": "06eb9f2320451df83e27362c22eb02f4a426a018",
+      "paper_id": "1610.07809",
+      "question": "what levels of document preprocessing are looked at?"
+    },
+    {
+      "question_id": "0810b43404686ddfe4ca84783477ae300fdd2ea4",
+      "paper_id": "1910.10781",
+      "question": "On top of BERT does the RNN layer work better or the transformer layer?"
+    },
+    {
+      "question_id": "09a1173e971e0fcdbf2fbecb1b077158ab08f497",
+      "paper_id": "1911.10049",
+      "question": "What is the improvement in performance for Estonian in the NER task?"
+    },
+    {
+      "question_id": "1b1b0c71f1a4b37c6562d444f75c92eb2c727d9b",
+      "paper_id": "1702.03342",
+      "question": "What is the degree of dimension reduction of the efficient aggregation method?"
+    },
+    {
+      "question_id": "1beb4a590fa6127a138f4ed1dd13d5d51cc96809",
+      "paper_id": "1610.08815",
+      "question": "What are the network's baseline features?"
+    },
+    {
+      "question_id": "1e4dbfc556cf237accb8b370de2f164fa723687b",
+      "paper_id": "1810.05241",
+      "question": "How is keyphrase diversity measured?"
+    },
+    {
+      "question_id": "21548433abd21346659505296fb0576e78287a74",
+      "paper_id": "1909.13104",
+      "question": "What dataset is used for this work?"
+    },
+    {
+      "question_id": "28067da818e3f61f8b5152c0d42a531bf0f987d4",
+      "paper_id": "1906.01081",
+      "question": "Ngrams of which length are aligned using PARENT?"
+    },
+    {
+      "question_id": "3f856097be2246bde8244add838e83a2c793bd17",
+      "paper_id": "1604.00400",
+      "question": "In the proposed metric, how is content relevance measured?"
+    },
+    {
+      "question_id": "41b70699514703820435b00efbc3aac4dd67560a",
+      "paper_id": "1809.06537",
+      "question": "what civil field is the dataset about?"
+    },
+    {
+      "question_id": "493e971ee3f57a821ef1f67ef3cd47ade154e7c4",
+      "paper_id": "1803.09123",
+      "question": "What word embeddings do they test?"
+    },
+    {
+      "question_id": "521280a87c43fcdf9f577da235e7072a23f0673e",
+      "paper_id": "1902.09666",
+      "question": "How many annotators participated?"
+    },
+    {
+      "question_id": "79a44a68bb57b375d8a57a0a7f522d33476d9f33",
+      "paper_id": "1912.10011",
+      "question": "Which qualitative metric are used for evaluation?"
+    },
+    {
+      "question_id": "a267d620af319b48e56c191aa4c433ea3870f6fb",
+      "paper_id": "2002.02070",
+      "question": "What are labels in car speak language dataset?"
+    },
+    {
+      "question_id": "b0d66760829f111b8fad0bd81ca331ddd943ef41",
+      "paper_id": "1909.03582",
+      "question": "What is future work planed?"
+    },
+    {
+      "question_id": "bd40f33452da7711b65faaa248aca359b27fddb6",
+      "paper_id": "2003.08385",
+      "question": "What was the performance of multilingual BERT?"
+    },
+    {
+      "question_id": "c6a0b9b5dabcefda0233320dd1548518a0ae758e",
+      "paper_id": "1910.07601",
+      "question": "Which approach out of two proposed in the paper performed better in experiments?"
+    },
+    {
+      "question_id": "d6e353e0231d09fd5dcba493544d53706f3fe1ab",
+      "paper_id": "1912.01852",
+      "question": "How is the quality of singing voice measured?"
+    },
+    {
+      "question_id": "d7b60abb0091246e29d1a9c28467de598e090c20",
+      "paper_id": "1706.01875",
+      "question": "What was the baseline?"
+    },
+    {
+      "question_id": "d859cc37799a508bbbe4270ed291ca6394afce2c",
+      "paper_id": "1912.03804",
+      "question": "How are prominent topics idenified in Dabiq and Rumiyah?"
+    }
+  ],
+  "question_count": 20,
+  "metrics": {
+    "answer_correctness_f1": 0.21134026552491564,
+    "answer_correctness_judge": 0.55,
+    "faithfulness": 1.0,
+    "citation_accuracy": 0.30333333333333334,
+    "citation_precision": 0.3,
+    "citation_recall": 0.5666666666666667
+  },
+  "failures": [],
+  "rows": [
+    {
+      "question_id": "06eb9f2320451df83e27362c22eb02f4a426a018",
+      "paper_id": "1610.07809",
+      "question": "what levels of document preprocessing are looked at?",
+      "gold_answers": [
+        "raw text, text cleaning through document logical structure detection, removal of keyphrase sparse sections of the document",
+        "Level 1, Level 2 and Level 3."
+      ],
+      "answer": "The described progression is: (1) raw text, (2) text cleaning through document logical-structure detection, and (3) removal of keyphrase-sparse sections. The passages also refer to a level 4, more reductive preprocessing stage, but do not specify exactly how it is performed. [1610.07809_0_2_chunk_0] [1610.07809_6_2_chunk_0]",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1610.07809_0_2_chunk_0",
+        "1610.07809_6_2_chunk_0"
+      ],
+      "returned_ids": [
+        "1610.07809_1_3_chunk_0",
+        "1610.07809_0_2_chunk_0",
+        "1610.07809_7_1_chunk_0",
+        "1610.07809_6_2_chunk_0",
+        "1610.07809_1_2_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1610.07809_0_2_chunk_0",
+        "1610.07809_1_2_chunk_0",
+        "1610.07809_1_3_chunk_0",
+        "1610.07809_caption_0_chunk_0"
+      ],
+      "answer_correctness": 0.35714285714285715,
+      "citation_precision": 0.5,
+      "citation_recall": 0.3333333333333333,
+      "citation_accuracy": 0.4,
+      "cited_count": 2,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 3,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer gives the three preprocessing levels described in the passages. It also accurately notes that the passages mention level 4 without describing its exact procedure."
+    },
+    {
+      "question_id": "0810b43404686ddfe4ca84783477ae300fdd2ea4",
+      "paper_id": "1910.10781",
+      "question": "On top of BERT does the RNN layer work better or the transformer layer?",
+      "gold_answers": [
+        "Transformer over BERT (ToBERT)",
+        "The transformer layer"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "1910.10781_2_0_chunk_0",
+        "1910.10781_abstract_chunk_0",
+        "1910.10781_0_4_chunk_0",
+        "1910.10781_2_3_chunk_0",
+        "1910.10781_0_0_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1910.10781_0_2_chunk_0",
+        "1910.10781_12_0_chunk_0",
+        "1910.10781_12_0_chunk_1",
+        "1910.10781_11_0_chunk_0"
+      ],
+      "answer_correctness": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The predicted answer does not identify the transformer layer, which matches the gold answer. The passages describe both recurrent and transformer extensions but do not compare their performance, so refusing to choose is faithful."
+    },
+    {
+      "question_id": "09a1173e971e0fcdbf2fbecb1b077158ab08f497",
+      "paper_id": "1911.10049",
+      "question": "What is the improvement in performance for Estonian in the NER task?",
+      "gold_answers": [
+        "5 percent points.",
+        "0.05 F1"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "1911.10049_caption_4_chunk_0",
+        "1911.10049_abstract_chunk_0",
+        "1911.10049_7_0_chunk_0",
+        "1911.10049_7_4_chunk_0",
+        "1911.10049_5_0_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1911.10049_caption_4_chunk_0"
+      ],
+      "answer_correctness": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 1,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The passages do not give the size of the Estonian improvement, so the refusal is supported. But it does not match the gold answer of 5 percentage points (0.05 F1)."
+    },
+    {
+      "question_id": "1b1b0c71f1a4b37c6562d444f75c92eb2c727d9b",
+      "paper_id": "1702.03342",
+      "question": "What is the degree of dimension reduction of the efficient aggregation method?",
+      "gold_answers": [
+        "The number of dimensions can be reduced by up to 212 times."
+      ],
+      "answer": "The passages do not specify a quantitative degree of dimension reduction. They say the densified representation can achieve at least the same or better accuracy with “much less dimensions,” and that near-peak classification performance can occur with very few dimensions.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1702.03342_abstract_chunk_0",
+        "1702.03342_8_8_chunk_0"
+      ],
+      "returned_ids": [
+        "1702.03342_0_8_chunk_0",
+        "1702.03342_abstract_chunk_0",
+        "1702.03342_0_3_chunk_0",
+        "1702.03342_6_0_chunk_0",
+        "1702.03342_8_8_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1702.03342_caption_9_chunk_0"
+      ],
+      "answer_correctness": 0.1276595744680851,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 2,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The answer does not give the gold answer’s quantitative reduction of up to 212 times. Its claims that the passages provide only qualitative descriptions are supported by the passages."
+    },
+    {
+      "question_id": "1beb4a590fa6127a138f4ed1dd13d5d51cc96809",
+      "paper_id": "1610.08815",
+      "question": "What are the network's baseline features?",
+      "gold_answers": [
+        "The features extracted from CNN."
+      ],
+      "answer": "The baseline features are the 100 outputs of the baseline CNN’s fully connected layer. The CNN learns inherent semantics from the sarcasm corpus and is trained to classify sentences as sarcastic or non-sarcastic. [1610.08815_8_0_chunk_0]",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1610.08815_8_0_chunk_0"
+      ],
+      "returned_ids": [
+        "1610.08815_16_0_chunk_0",
+        "1610.08815_abstract_chunk_0",
+        "1610.08815_8_0_chunk_0",
+        "1610.08815_12_1_chunk_0",
+        "1610.08815_13_1_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1610.08815_8_0_chunk_0"
+      ],
+      "answer_correctness": 0.18181818181818182,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "cited_count": 1,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 1,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer identifies the baseline features as CNN-extracted features, matching the gold answer. The passage supports the details about the 100-neuron fully connected layer, learning inherent semantics, and classifying sentences as sarcastic or non-sarcastic."
+    },
+    {
+      "question_id": "1e4dbfc556cf237accb8b370de2f164fa723687b",
+      "paper_id": "1810.05241",
+      "question": "How is keyphrase diversity measured?",
+      "gold_answers": [
+        "average unique predictions, illustrate the difference of predictions between our proposed models, we show an example chosen from the KP20k validation set"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "1810.05241_0_1_chunk_0",
+        "1810.05241_0_0_chunk_0",
+        "1810.05241_6_3_chunk_0",
+        "1810.05241_5_0_chunk_0",
+        "1810.05241_13_0_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1810.05241_13_0_chunk_0",
+        "1810.05241_13_1_chunk_0",
+        "1810.05241_14_0_chunk_0"
+      ],
+      "answer_correctness": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 1,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The predicted answer does not give the gold answer’s measure (average unique predictions), so it is not correct. The passages mention quantitative and qualitative diversity metrics but do not specify how they are calculated, so the refusal is faithful."
+    },
+    {
+      "question_id": "21548433abd21346659505296fb0576e78287a74",
+      "paper_id": "1909.13104",
+      "question": "What dataset is used for this work?",
+      "gold_answers": [
+        "Twitter dataset provided by the organizers",
+        "The dataset from the SociaL Media And Harassment Competition of the ECML PKDD 2019 Conference."
+      ],
+      "answer": "The work uses the dataset from the SociaL Media And Harassment Competition at ECML PKDD 2019, containing tweets labeled as harassment or non-harassment and by specific harassment category.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1909.13104_0_2_chunk_0"
+      ],
+      "returned_ids": [
+        "1909.13104_6_0_chunk_1",
+        "1909.13104_1_1_chunk_0",
+        "1909.13104_9_1_chunk_0",
+        "1909.13104_0_2_chunk_0",
+        "1909.13104_7_6_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1909.13104_0_2_chunk_0"
+      ],
+      "answer_correctness": 0.5405405405405406,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "cited_count": 1,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 1,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer identifies the competition dataset, matching the gold answers. The passage says it contains tweets in harassment/non-harassment and specific harassment categories, supporting the added description."
+    },
+    {
+      "question_id": "28067da818e3f61f8b5152c0d42a531bf0f987d4",
+      "paper_id": "1906.01081",
+      "question": "Ngrams of which length are aligned using PARENT?",
+      "gold_answers": [
+        "Unanswerable",
+        "Answer with content missing: (Parent subsections) combine precisions for n-gram orders 1-4"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "1906.01081_7_2_chunk_0",
+        "1906.01081_abstract_chunk_0",
+        "1906.01081_9_3_chunk_0",
+        "1906.01081_1_0_chunk_1",
+        "1906.01081_10_2_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1906.01081_0_2_chunk_0",
+        "1906.01081_2_0_chunk_0"
+      ],
+      "answer_correctness": 0.1,
+      "citation_precision": 0.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The passages do not specify the n-gram lengths, so the refusal matches the unanswerable gold answer and is faithful to the evidence."
+    },
+    {
+      "question_id": "3f856097be2246bde8244add838e83a2c793bd17",
+      "paper_id": "1604.00400",
+      "question": "In the proposed metric, how is content relevance measured?",
+      "gold_answers": [
+        "The content relevance between the candidate summary and the human summary is evaluated using information retrieval - using the summaries as search queries and compare the overlaps of the retrieved results.",
+        "On high level, we indirectly evaluate the content relevance between the candidate summary and the human summary using information retrieval."
+      ],
+      "answer": "Content relevance is measured indirectly using information retrieval: the candidate and gold-standard summaries are used as search queries, and their retrieved results are compared for overlap. More overlap indicates higher content quality; this can capture semantically related terms even when they differ lexically, because summaries that refer to the same scientific articles are treated as similar.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1604.00400_2_1_chunk_0"
+      ],
+      "returned_ids": [
+        "1604.00400_0_2_chunk_0",
+        "1604.00400_2_1_chunk_0",
+        "1604.00400_abstract_chunk_0",
+        "1604.00400_0_0_chunk_0",
+        "1604.00400_0_6_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1604.00400_2_1_chunk_0",
+        "1604.00400_2_1_chunk_1"
+      ],
+      "answer_correctness": 0.3846153846153846,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "cited_count": 1,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 1,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer matches the gold: it describes using both summaries as search queries and comparing overlap in retrieved results. Its additional claims about more overlap indicating higher content quality and capturing semantically related terms through shared article contexts are also supported by the passage."
+    },
+    {
+      "question_id": "41b70699514703820435b00efbc3aac4dd67560a",
+      "paper_id": "1809.06537",
+      "question": "what civil field is the dataset about?",
+      "gold_answers": [
+        "divorce"
+      ],
+      "answer": "The dataset is about divorce proceedings, a field of civil cases.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1809.06537_17_1_chunk_0",
+        "1809.06537_10_0_chunk_0"
+      ],
+      "returned_ids": [
+        "1809.06537_abstract_chunk_0",
+        "1809.06537_17_1_chunk_0",
+        "1809.06537_0_6_chunk_0",
+        "1809.06537_10_0_chunk_0",
+        "1809.06537_0_10_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1809.06537_10_0_chunk_0"
+      ],
+      "answer_correctness": 0.19999999999999998,
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "citation_accuracy": 0.6666666666666666,
+      "cited_count": 2,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 1,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The dataset concerns divorce proceedings, and the passages describe divorce proceedings as a field of civil cases."
+    },
+    {
+      "question_id": "493e971ee3f57a821ef1f67ef3cd47ade154e7c4",
+      "paper_id": "1803.09123",
+      "question": "What word embeddings do they test?",
+      "gold_answers": [
+        "Bernoulli embeddings (b-emb) [citation] , continuous bag-of-words (CBOW) [citation] , Distributed Memory version of Paragraph Vector (PV-DM) [citation] and the Global Vectors (GloVe) [citation] model",
+        "Bernoulli embeddings, continuous bag-of-words, Distributed Memory version of Paragraph Vector, Global Vectors, equation embeddings, equation unit embeddings"
+      ],
+      "answer": "They describe EqEmb as based specifically on Bernoulli embeddings (b-embs), and also say EqEmbs build on exponential family embeddings.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1803.09123_2_0_chunk_0",
+        "1803.09123_0_3_chunk_0"
+      ],
+      "returned_ids": [
+        "1803.09123_1_0_chunk_0",
+        "1803.09123_0_1_chunk_0",
+        "1803.09123_2_0_chunk_0",
+        "1803.09123_0_3_chunk_0",
+        "1803.09123_3_3_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1803.09123_6_1_chunk_0",
+        "1803.09123_0_1_chunk_0",
+        "1803.09123_4_0_chunk_0"
+      ],
+      "answer_correctness": 0.16666666666666669,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 2,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 1,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The answer accurately states that EqEmb is based on Bernoulli embeddings and that EqEmbs build on exponential-family embeddings, both supported by the passages. But it does not identify the tested embedding models listed in the gold answers."
+    },
+    {
+      "question_id": "521280a87c43fcdf9f577da235e7072a23f0673e",
+      "paper_id": "1902.09666",
+      "question": "How many annotators participated?",
+      "gold_answers": [
+        "five annotators"
+      ],
+      "answer": "Five annotators participated.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1902.09666_6_0_chunk_1"
+      ],
+      "returned_ids": [
+        "1902.09666_1_2_chunk_0",
+        "1902.09666_2_0_chunk_0",
+        "1902.09666_1_8_chunk_0",
+        "1902.09666_0_2_chunk_0",
+        "1902.09666_6_0_chunk_1"
+      ],
+      "relevant_chunk_ids": [
+        "1902.09666_6_0_chunk_0",
+        "1902.09666_6_0_chunk_1",
+        "1902.09666_6_0_chunk_2",
+        "1902.09666_6_0_chunk_3"
+      ],
+      "answer_correctness": 0.8,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "cited_count": 1,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 1,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer matches the gold answer, and the passage explicitly mentions five annotators."
+    },
+    {
+      "question_id": "79a44a68bb57b375d8a57a0a7f522d33476d9f33",
+      "paper_id": "1912.10011",
+      "question": "Which qualitative metric are used for evaluation?",
+      "gold_answers": [
+        "Relation Generation (RG) , Content Selection (CS), Content Ordering (CO)",
+        "Relation Generation (RG), Content Selection (CS), Content Ordering (CO)"
+      ],
+      "answer": "The qualitative metrics are relation generation (count and precision), content selection (precision and recall), and content ordering. [1912.10011_caption_2_chunk_0]",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1912.10011_caption_2_chunk_0"
+      ],
+      "returned_ids": [
+        "1912.10011_9_0_chunk_0",
+        "1912.10011_8_0_chunk_0",
+        "1912.10011_10_0_chunk_0",
+        "1912.10011_16_4_chunk_0",
+        "1912.10011_caption_2_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1912.10011_10_0_chunk_0",
+        "1912.10011_10_1_chunk_0",
+        "1912.10011_10_2_chunk_0",
+        "1912.10011_10_3_chunk_0",
+        "1912.10011_8_0_chunk_0"
+      ],
+      "answer_correctness": 0.46153846153846156,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 1,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 2,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer identifies Relation Generation, Content Selection, and Content Ordering, matching the gold answer. The passage supports the listed measures for RG and CS and names CO as an evaluation metric."
+    },
+    {
+      "question_id": "a267d620af319b48e56c191aa4c433ea3870f6fb",
+      "paper_id": "2002.02070",
+      "question": "What are labels in car speak language dataset?",
+      "gold_answers": [
+        "car",
+        "the car"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "2002.02070_7_0_chunk_0",
+        "2002.02070_0_2_chunk_0",
+        "2002.02070_5_1_chunk_0",
+        "2002.02070_3_0_chunk_0",
+        "2002.02070_5_0_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "2002.02070_6_1_chunk_0",
+        "2002.02070_4_0_chunk_0"
+      ],
+      "answer_correctness": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The predicted answer does not give the label “car” or “the car,” so it does not match a gold answer. The passages do not specify the dataset’s labels, making the refusal faithful."
+    },
+    {
+      "question_id": "b0d66760829f111b8fad0bd81ca331ddd943ef41",
+      "paper_id": "1909.03582",
+      "question": "What is future work planed?",
+      "gold_answers": [
+        "ethical questions about generating sensational headlines, which can be further explored, improving the sensationalism scorer, investigating the applications of dynamic balancing methods between RL and MLE"
+      ],
+      "answer": "Planned future work includes improving the sensationalism scorer, investigating dynamic balancing methods between reinforcement learning and maximum-likelihood estimation in textGAN, and further exploring the ethical questions raised by generating sensational headlines.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1909.03582_15_0_chunk_0"
+      ],
+      "returned_ids": [
+        "1909.03582_0_0_chunk_0",
+        "1909.03582_15_0_chunk_0",
+        "1909.03582_7_0_chunk_0",
+        "1909.03582_2_0_chunk_1",
+        "1909.03582_5_2_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1909.03582_15_0_chunk_0"
+      ],
+      "answer_correctness": 0.5660377358490567,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "cited_count": 1,
+      "cited_relevant_count": 1,
+      "context_relevant_count": 1,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer matches the gold points, and each listed future-work item is supported by the passages."
+    },
+    {
+      "question_id": "bd40f33452da7711b65faaa248aca359b27fddb6",
+      "paper_id": "2003.08385",
+      "question": "What was the performance of multilingual BERT?",
+      "gold_answers": [
+        "BERT had 76.6 F1 macro score on x-stance dataset."
+      ],
+      "answer": "Multilingual BERT’s baseline accuracy was comparable to previous stance-detection benchmarks, and it showed some zero-shot cross-lingual and cross-target generalization. In cross-lingual tests, it consistently outperformed majority-class baselines; its zero-shot Italian performance was below supervised scores but well above the target-wise majority baseline. The passages do not give exact accuracy values.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "2003.08385_0_6_chunk_0",
+        "2003.08385_21_0_chunk_0",
+        "2003.08385_26_2_chunk_0"
+      ],
+      "returned_ids": [
+        "2003.08385_20_3_chunk_0",
+        "2003.08385_26_2_chunk_0",
+        "2003.08385_18_0_chunk_0",
+        "2003.08385_0_6_chunk_0",
+        "2003.08385_21_0_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "2003.08385_25_1_chunk_0",
+        "2003.08385_caption_7_chunk_0"
+      ],
+      "answer_correctness": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 3,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The answer gives qualitative performance details but does not state the gold result of 76.6 macro F1 on x-stance. Its claims are supported by the passages, which provide qualitative comparisons but no exact accuracy values."
+    },
+    {
+      "question_id": "c6a0b9b5dabcefda0233320dd1548518a0ae758e",
+      "paper_id": "1910.07601",
+      "question": "Which approach out of two proposed in the paper performed better in experiments?",
+      "gold_answers": [
+        "CJFA encoder"
+      ],
+      "answer": "The contextual joint factor analysis (CJFA) encoder performed better: it significantly outperformed the other approaches in both phone classification and speaker recognition. CJFS was close to CJFA for speaker recognition but performed worse for phone classification.",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1910.07601_13_0_chunk_0"
+      ],
+      "returned_ids": [
+        "1910.07601_abstract_chunk_0",
+        "1910.07601_0_4_chunk_0",
+        "1910.07601_5_1_chunk_0",
+        "1910.07601_13_0_chunk_0",
+        "1910.07601_2_2_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1910.07601_11_0_chunk_0"
+      ],
+      "answer_correctness": 0.1111111111111111,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 1,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The answer identifies the CJFA encoder, matching the gold answer. The passage says CJFA significantly outperformed the other two approaches on both tasks, and that CJFS was close in speaker recognition but poorer in phone classification."
+    },
+    {
+      "question_id": "d6e353e0231d09fd5dcba493544d53706f3fe1ab",
+      "paper_id": "1912.01852",
+      "question": "How is the quality of singing voice measured?",
+      "gold_answers": [
+        "To compare the conversions between USVC and PitchNet, we employed an automatic evaluation score and a human evaluation score.",
+        "Automatic: Normalized cross correlation (NCC) Manual: Mean Opinion Score (MOS)"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "1912.01852_1_1_chunk_0",
+        "1912.01852_1_0_chunk_0",
+        "1912.01852_1_2_chunk_0",
+        "1912.01852_3_0_chunk_0",
+        "1912.01852_2_0_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1912.01852_7_0_chunk_0",
+        "1912.01852_7_1_chunk_0",
+        "1912.01852_7_2_chunk_0",
+        "1912.01852_7_3_chunk_0"
+      ],
+      "answer_correctness": 0.08333333333333333,
+      "citation_precision": 0.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The answer does not provide the evaluation measures in the gold answer, so it is not correct. The passages do not state how singing voice quality is measured, so the refusal is faithful."
+    },
+    {
+      "question_id": "d7b60abb0091246e29d1a9c28467de598e090c20",
+      "paper_id": "1706.01875",
+      "question": "What was the baseline?",
+      "gold_answers": [
+        "stochastic gradient descent, naive bayes, decision tree",
+        "Unanswerable"
+      ],
+      "answer": "The passages do not support an answer to this question.",
+      "supported": false,
+      "cited_chunk_ids": [],
+      "returned_ids": [
+        "1706.01875_3_4_chunk_0",
+        "1706.01875_5_5_chunk_0",
+        "1706.01875_5_0_chunk_0",
+        "1706.01875_3_6_chunk_0",
+        "1706.01875_5_4_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1706.01875_4_1_chunk_0"
+      ],
+      "answer_correctness": 0.0,
+      "citation_precision": 0.0,
+      "citation_recall": 1.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 0,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": true,
+      "judge_faithful": true,
+      "judge_reason": "The passages do not identify a baseline, so the answer matches the unanswerable gold answer and makes no unsupported factual claims."
+    },
+    {
+      "question_id": "d859cc37799a508bbbe4270ed291ca6394afce2c",
+      "paper_id": "1912.03804",
+      "question": "How are prominent topics idenified in Dabiq and Rumiyah?",
+      "gold_answers": [
+        "LDA, non-negative matrix factorization (NMF)",
+        "Using NMF based topic modeling and their coherence prominent topics are identified"
+      ],
+      "answer": "The researchers extracted articles from Dabiq and Rumiyah and used text mining and natural language processing (NLP) to identify prominent topics. The passage does not specify the particular text-mining methods used. (1912.03804_abstract_chunk_0)",
+      "supported": true,
+      "cited_chunk_ids": [
+        "1912.03804_abstract_chunk_0"
+      ],
+      "returned_ids": [
+        "1912.03804_0_4_chunk_0",
+        "1912.03804_1_2_chunk_1",
+        "1912.03804_abstract_chunk_0",
+        "1912.03804_1_2_chunk_0",
+        "1912.03804_13_1_chunk_0"
+      ],
+      "relevant_chunk_ids": [
+        "1912.03804_8_1_chunk_0",
+        "1912.03804_8_2_chunk_0",
+        "1912.03804_11_1_chunk_0"
+      ],
+      "answer_correctness": 0.14634146341463414,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "citation_accuracy": 0.0,
+      "cited_count": 1,
+      "cited_relevant_count": 0,
+      "context_relevant_count": 0,
+      "judge_correct": false,
+      "judge_faithful": true,
+      "judge_reason": "The answer does not name either method in the gold answers (LDA or NMF), so it does not match them in meaning. Its claims about extracting articles and using text mining and NLP are supported by the passage, as is its note that the passage does not specify the particular methods."
+    }
+  ],
+  "saved_eval_top5_mismatches": [],
+  "seconds": {
+    "retrieval": 8.349342832982074,
+    "generation": 65.01129104098072
+  }
+}
