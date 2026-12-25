@@ -1,6 +1,9 @@
+import hmac
+import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -10,7 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-SERVER_ACCESS = "public"
+load_dotenv(ROOT / ".env")
+
+API_KEY_HEADER = "X-API-Key"
+API_KEY_ENV = "RAG_API_KEY"
 
 app = FastAPI(title="RAG API")
 
@@ -37,10 +43,21 @@ class HealthResponse(BaseModel):
     status: str
 
 
-def answer_public_question(question):
+def answer_with_access(question, access):
     from src.generation import answer_question
 
-    return answer_question(question, SERVER_ACCESS)
+    return answer_question(question, access)
+
+
+def resolve_access(request: Request):
+    if API_KEY_HEADER not in request.headers:
+        return "public"
+
+    presented = request.headers.get(API_KEY_HEADER) or ""
+    expected = (os.environ.get(API_KEY_ENV) or "").strip()
+    if not expected or not hmac.compare_digest(presented, expected):
+        return None
+    return "internal"
 
 
 def _error_message(exc):
@@ -75,9 +92,13 @@ def health():
 
 
 @app.post("/ask", response_model=AskResponse)
-def ask(payload: AskRequest):
+def ask(payload: AskRequest, request: Request):
+    access = resolve_access(request)
+    if access is None:
+        return JSONResponse(status_code=401, content={"error": "Invalid API key"})
+
     try:
-        result = answer_public_question(payload.question)
+        result = answer_with_access(payload.question, access)
     except Exception as exc:
         detail = str(exc).splitlines()[0].strip()
         if len(detail) > 240:

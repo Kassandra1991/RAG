@@ -21,7 +21,7 @@ Raw QASPER v0.3 splits live in `data/raw/`: `qasper-train-v0.3.json`, `qasper-de
 9. **LLM answer** — done. The question command retrieves 20 active chunks, reranks them, and answers from the top 5 with cited chunk ids. Model `gpt-6-luna`. Run details are in [docs/database.md](docs/database.md).
 10. **Local chat** — done. `.venv/bin/python src/chat.py` serves `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`. The page stays in the repository.
 11. **Evaluation** — done. The first evaluation run used `--access public`. Eval code is in `evaluation/`. Run details are in [docs/evaluation.md](docs/evaluation.md).
-12. **FastAPI** — done. `GET /health` and `POST /ask` are in `src/api.py`. The server sets access to `public` and ignores an `access` field from the client. API tests are in `tests/test_api.py`.
+12. **FastAPI** — done. `GET /health` and `POST /ask` are in `src/api.py`. With no API key, `/ask` uses `public`. A valid `X-API-Key` uses `internal`. A wrong key returns 401. The client cannot choose access. API tests are in `tests/test_api.py`.
 
 ## Decisions
 
@@ -144,7 +144,13 @@ FastAPI:
 .venv/bin/python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-`GET /health` returns `{"status": "ok"}`. `POST /ask` accepts JSON with `question` and returns `answer`, `cited_chunk_ids`, and `supported`. The server always searches with access `public`. An `access` field in the request body is ignored. An empty question and invalid JSON return 400. Code is `src/api.py`.
+`GET /health` returns `{"status": "ok"}`. `POST /ask` accepts JSON with `question` and returns `answer`, `cited_chunk_ids`, and `supported`. With no `X-API-Key` header, the server searches with access `public`. A valid `X-API-Key` lets the server use `internal`. A wrong key returns 401. An `access` field in the request body is ignored. An empty question and invalid JSON return 400. Code is `src/api.py`.
+
+Send the internal key from the environment, without putting the value in the command history as a literal:
+
+```bash
+curl -sS -X POST http://127.0.0.1:8000/ask -H "Content-Type: application/json" -H "X-API-Key: ${RAG_API_KEY}" -d '{"question":"What are the three regularization terms?"}'
+```
 
 API tests:
 
@@ -152,7 +158,7 @@ API tests:
 .venv/bin/python -m pytest tests/test_api.py
 ```
 
-These tests cover `/health`, an empty question, and invalid JSON. They do not call OpenAI.
+These tests cover `/health`, an empty question, invalid JSON, public access with no key, internal access with a valid key, a wrong key, and an ignored body `access` field. They do not call OpenAI.
 
 Document replacement:
 
