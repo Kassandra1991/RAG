@@ -160,6 +160,8 @@ API tests:
 
 These tests cover `/health`, an empty question, invalid JSON, public access with no key, internal access with a valid key, a wrong key, and an ignored body `access` field. They do not call OpenAI.
 
+GitHub Actions runs `python -m pytest tests/test_api.py` on push to `main` and on pull requests.
+
 App container:
 
 ```bash
