@@ -160,6 +160,15 @@ API tests:
 
 These tests cover `/health`, an empty question, invalid JSON, public access with no key, internal access with a valid key, a wrong key, and an ignored body `access` field. They do not call OpenAI.
 
+App container:
+
+```bash
+docker build -t rag-api .
+docker run --rm --name rag-api --network rag_default -p 8000:8000 --env-file .env -e POSTGRES_HOST=db -e POSTGRES_PORT=5432 rag-api
+```
+
+The image does not contain `.env`. Pass `OPENAI_API_KEY`, `OPENAI_MODEL`, `RAG_API_KEY`, and the Postgres settings at run time. `POSTGRES_HOST=db` and `POSTGRES_PORT=5432` reach the Compose database on the `rag_default` network. Keep that database running with `docker compose up -d`.
+
 Document replacement:
 
 ```bash
