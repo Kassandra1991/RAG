@@ -2,7 +2,7 @@
 
 A learning Retrieval-Augmented Generation case on the QASPER dataset, prepared for interview use. The goal is to complete the full path: ingest, cleaning, chunking, embeddings, loading into a database, retrieval, rerank, an LLM answer with citations, and eval.
 
-On the `dev` split, ingest, cleaning, token chunking, embeddings, the database load, question retrieval, rerank, the document-replacement lifecycle, cited answers, the local chat, and the first evaluation run are done. The store records document versions, status, and access level. Schema, access rules, retrieval, rerank, generation, chat, and the replacement demo are in [docs/database.md](docs/database.md). The first evaluation run is in [docs/evaluation.md](docs/evaluation.md).
+On the `dev` split, ingest, cleaning, token chunking, embeddings, the database load, question retrieval, rerank, the document-replacement lifecycle, cited answers, the local chat, the FastAPI endpoints, and the first evaluation run are done. The store records document versions, status, and access level. Schema, access rules, retrieval, rerank, generation, chat, and the replacement demo are in [docs/database.md](docs/database.md). The first evaluation run is in [docs/evaluation.md](docs/evaluation.md).
 
 ## Data
 
@@ -19,8 +19,9 @@ Raw QASPER v0.3 splits live in `data/raw/`: `qasper-train-v0.3.json`, `qasper-de
 7. **Document replacement** — done. `src/document_lifecycle.py` stages a new version, switches it in, rolls it back, and skips a replayed `event_id`. Run details are in [docs/database.md](docs/database.md).
 8. **Rerank** — done. The question command retrieves 20 active chunks, reranks them with `BAAI/bge-reranker-base`, and returns the top 5. Run details are in [docs/database.md](docs/database.md).
 9. **LLM answer** — done. The question command retrieves 20 active chunks, reranks them, and answers from the top 5 with cited chunk ids. Model `gpt-6-luna`. Run details are in [docs/database.md](docs/database.md).
-10. **Local chat** — done. `.venv/bin/python src/chat.py` serves `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`.
+10. **Local chat** — done. `.venv/bin/python src/chat.py` serves `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`. The page stays in the repository.
 11. **Evaluation** — done. The first evaluation run used `--access public`. Eval code is in `evaluation/`. Run details are in [docs/evaluation.md](docs/evaluation.md).
+12. **FastAPI** — done. `GET /health` and `POST /ask` are in `src/api.py`. The server sets access to `public` and ignores an `access` field from the client. API tests are in `tests/test_api.py`.
 
 ## Decisions
 
@@ -70,7 +71,7 @@ Paper-scoped retries on the same 927 questions: `bge-large` after rerank Recall@
 
 ## Stack
 
-Python, Docker, and pgvector. Embeddings: `BAAI/bge-base-en-v1.5`. Reranker: `BAAI/bge-reranker-base`. Generation: `gpt-6-luna`. `requirements.txt` lists `sentence-transformers`, `openai`, `python-dotenv`, `psycopg[binary]`, `pgvector`, and `numpy`. Database notes are in [docs/database.md](docs/database.md).
+Python, Docker, and pgvector. Embeddings: `BAAI/bge-base-en-v1.5`. Reranker: `BAAI/bge-reranker-base`. Generation: `gpt-6-luna`. `requirements.txt` lists `sentence-transformers`, `openai`, `python-dotenv`, `psycopg[binary]`, `pgvector`, `numpy`, `fastapi`, `uvicorn`, `pytest`, and `httpx`. Database notes are in [docs/database.md](docs/database.md).
 
 ## How to run
 
@@ -137,6 +138,22 @@ Local chat:
 
 Open `http://localhost:8765/`. The server listens on `127.0.0.1` and `::1`. Code is `src/chat.py` and `src/chat.html`. Run details are in [docs/database.md](docs/database.md).
 
+FastAPI:
+
+```bash
+.venv/bin/python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+`GET /health` returns `{"status": "ok"}`. `POST /ask` accepts JSON with `question` and returns `answer`, `cited_chunk_ids`, and `supported`. The server always searches with access `public`. An `access` field in the request body is ignored. An empty question and invalid JSON return 400. Code is `src/api.py`.
+
+API tests:
+
+```bash
+.venv/bin/python -m pytest tests/test_api.py
+```
+
+These tests cover `/health`, an empty question, and invalid JSON. They do not call OpenAI.
+
 Document replacement:
 
 ```bash
@@ -171,4 +188,4 @@ Outputs:
 
 ## Status
 
-Done on `dev`: ingest, cleaning, chunking, embeddings, the pgvector load, question retrieval, rerank, document replacement, cited answers, the local chat, and the first evaluation run. The lifecycle code is `src/document_lifecycle.py`. Rerank code is `src/reranking.py`. Generation code is `src/generation.py`. Chat code is `src/chat.py` and `src/chat.html`. Eval code is in `evaluation/`. Details are in [docs/database.md](docs/database.md). The first evaluation run used `--access public`. Retrieval metrics cover 927 questions before and after rerank. Generation metrics cover a fixed sample of 20 questions. Run details are in [docs/evaluation.md](docs/evaluation.md). Default K stays 5.
+Done on `dev`: ingest, cleaning, chunking, embeddings, the pgvector load, question retrieval, rerank, document replacement, cited answers, the local chat, the FastAPI endpoints, and the first evaluation run. The lifecycle code is `src/document_lifecycle.py`. Rerank code is `src/reranking.py`. Generation code is `src/generation.py`. Chat code is `src/chat.py` and `src/chat.html`. API code is `src/api.py`. API tests are in `tests/test_api.py`. Eval code is in `evaluation/`. Details are in [docs/database.md](docs/database.md). The first evaluation run used `--access public`. Retrieval metrics cover 927 questions before and after rerank. Generation metrics cover a fixed sample of 20 questions. Run details are in [docs/evaluation.md](docs/evaluation.md). Default K stays 5.

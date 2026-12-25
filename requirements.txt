@@ -4,3 +4,7 @@ python-dotenv
 psycopg[binary]
 pgvector
 numpy
+fastapi
+uvicorn
+pytest
+httpx
