@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.local/
 
 # Python virtualenv and bytecode
 .venv/
